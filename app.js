@@ -3,8 +3,8 @@
 // API Key: AIzaSyDGfNsMn-X_a6KgDmQeN7O7nT5YpqxlR0c
 
 const API_KEY = 'AIzaSyDGfNsMn-X_a6KgDmQeN7O7nT5YpqxlR0c';
-const SPREADSHEET_ID = '1VoSliGdIktQrGu4ENdeG-nYsRrV2M4Jo-0pzxvweikY; // WOLFIT Sheet ID
-const RANGE = 'Inventario!A:E'; // Adjust based on your sheet structure
+const SPREADSHEET_ID = '1VoSliGdIktQrGu4ENdeG-nYsRrV2M4Jo-0pzxvweikY'; // WOLFIT Sheet ID
+const RANGE = 'INVENTARIO!A:E'; // Correct sheet name
 const COMMISSION_RATE = 0.20; // 20% commission
 
 let products = [];
@@ -27,20 +27,21 @@ async function loadProductsFromSheets() {
     
     if (data.values) {
       // Skip header row and parse products
+      // Column mapping: A=Categoria, B=Producto, C=Precio, D=CANTIDAD, E=Stock
       products = data.values.slice(1).map((row, index) => ({
         id: index,
-        name: row[0] || 'Unknown',
-        price: parseFloat(row[1]) || 0,
-        quantity: parseInt(row[2]) || 0,
-        category: row[3] || 'General',
-        description: row[4] || ''
+        name: row[1] || 'Unknown',           // Producto (column B)
+        price: parseFloat(row[2]) || 0,      // Precio (column C)
+        quantity: parseInt(row[3]) || 0,     // CANTIDAD (column D)
+        category: row[0] || 'General',       // Categoria (column A)
+        description: row[4] || ''            // Stock (column E)
       }));
       
       renderProductGrid();
     }
   } catch (error) {
     console.error('Error loading products:', error);
-    alert('Error loading products from Google Sheets');
+    alert('Error loading products from Google Sheets. Check console for details.');
   }
 }
 
@@ -48,6 +49,11 @@ async function loadProductsFromSheets() {
 function renderProductGrid() {
   const grid = document.getElementById('productGrid');
   grid.innerHTML = '';
+  
+  if (products.length === 0) {
+    grid.innerHTML = '<div class="loading">No products found. Check your Google Sheet.</div>';
+    return;
+  }
   
   products.forEach(product => {
     const card = document.createElement('div');
@@ -71,6 +77,9 @@ function openSaleModal(productId) {
   document.getElementById('saleQuantity').value = 1;
   document.getElementById('saleModal').style.display = 'flex';
   document.getElementById('saleModal').dataset.productId = productId;
+  
+  // Trigger calculation update
+  document.getElementById('saleQuantity').dispatchEvent(new Event('input'));
 }
 
 // Close modal
@@ -149,6 +158,11 @@ function renderSalesTable(sales) {
   const tbody = document.getElementById('salesTableBody');
   tbody.innerHTML = '';
   
+  if (sales.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="no-data">No sales recorded yet</td></tr>';
+    return;
+  }
+  
   sales.forEach(sale => {
     const row = document.createElement('tr');
     row.innerHTML = `
@@ -177,6 +191,11 @@ function deleteSale(saleId) {
 function exportToCSV() {
   const today = new Date().toLocaleDateString();
   const todaySales = salesData.filter(sale => sale.date === today);
+  
+  if (todaySales.length === 0) {
+    alert('No sales to export for today');
+    return;
+  }
   
   let csv = 'Product Name,Quantity,Unit Price,Total Sale,Commission (20%),Delivery Amount (80%),Timestamp\n';
   
