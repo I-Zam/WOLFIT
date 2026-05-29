@@ -3,7 +3,7 @@
 // API Key: AIzaSyDGfNsMn-X_a6KgDmQeN7O7nT5YpqxlR0c
 
 const API_KEY = 'AIzaSyDGfNsMn-X_a6KgDmQeN7O7nT5YpqxlR0c';
-const SPREADSHEET_ID = '1VoSliGdIktQrGu4ENdeG-nYsRrV2M4Jo-0pzxvweikY'; // WOLFIT Sheet ID
+const SPREADSHEET_ID = '1VoSliGdIktQrGu4ENdeG-nYsRrV2M4Jo-0pzxvweikY; // WOLFIT Sheet ID
 const RANGE = 'Inventario!A:E'; // Adjust based on your sheet structure
 const COMMISSION_RATE = 0.20; // 20% commission
 
