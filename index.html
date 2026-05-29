@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLFIT - Vendor Sales Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🐺 WOLFIT</h1>
+                <p class="subtitle">20% Commission Sales Tracker</p>
+            </div>
+            <div class="header-actions">
+                <button onclick="exportToCSV()" class="btn btn-primary">📥 Export CSV</button>
+                <button onclick="loadProductsFromSheets()" class="btn btn-secondary">🔄 Refresh</button>
+            </div>
+        </header>
+
+        <!-- Daily Summary -->
+        <section class="summary-section">
+            <div class="summary-card">
+                <h3>Total Sales</h3>
+                <p class="summary-value" id="totalSale">$0.00</p>
+            </div>
+            <div class="summary-card commission">
+                <h3>Commission (20%)</h3>
+                <p class="summary-value" id="totalCommission">$0.00</p>
+            </div>
+            <div class="summary-card delivery">
+                <h3>Delivery Amount (80%)</h3>
+                <p class="summary-value" id="totalDelivery">$0.00</p>
+            </div>
+        </section>
+
+        <!-- Product Grid -->
+        <section class="products-section">
+            <h2>📦 Products</h2>
+            <div class="product-grid" id="productGrid">
+                <div class="loading">Loading products...</div>
+            </div>
+        </section>
+
+        <!-- Sales Table -->
+        <section class="sales-section">
+            <div class="sales-header">
+                <h2>📊 Today's Sales</h2>
+                <button onclick="clearDailySales()" class="btn btn-danger">🗑️ Clear All</button>
+            </div>
+            <table class="sales-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Unit Price</th>
+                        <th>Total Sale</th>
+                        <th>Commission</th>
+                        <th>Delivery</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="salesTableBody">
+                    <tr>
+                        <td colspan="7" class="no-data">No sales recorded yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <!-- Sale Recording Modal -->
+    <div class="modal" id="saleModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Record Sale</h2>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Product:</label>
+                    <p id="modalProductName" class="modal-product-name">Product Name</p>
+                </div>
+                <div class="form-group">
+                    <label>Unit Price:</label>
+                    <p id="modalProductPrice" class="modal-product-price">$0.00</p>
+                </div>
+                <div class="form-group">
+                    <label for="saleQuantity">Quantity:</label>
+                    <input type="number" id="saleQuantity" min="1" value="1">
+                </div>
+                <div class="form-group calculation">
+                    <div class="calc-row">
+                        <span>Total Sale:</span>
+                        <span id="calcTotalSale">$0.00</span>
+                    </div>
+                    <div class="calc-row commission">
+                        <span>Commission (20%):</span>
+                        <span id="calcCommission">$0.00</span>
+                    </div>
+                    <div class="calc-row delivery">
+                        <span>Delivery (80%):</span>
+                        <span id="calcDelivery">$0.00</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+                <button onclick="recordSale()" class="btn btn-primary">Record Sale</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Real-time calculation in modal
+        document.getElementById('saleQuantity').addEventListener('input', function() {
+            const quantity = parseInt(this.value) || 0;
+            const priceText = document.getElementById('modalProductPrice').textContent;
+            const price = parseFloat(priceText.replace('$', '')) || 0;
+            
+            const totalSale = price * quantity;
+            const commission = totalSale * 0.20;
+            const delivery = totalSale * 0.80;
+            
+            document.getElementById('calcTotalSale').textContent = `$${totalSale.toFixed(2)}`;
+            document.getElementById('calcCommission').textContent = `$${commission.toFixed(2)}`;
+            document.getElementById('calcDelivery').textContent = `$${delivery.toFixed(2)}`;
+        });
+    </script>
+</body>
+</html>
